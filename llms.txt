@@ -1,0 +1,37 @@
+# Yous AI — Physical Adaptation Benchmark
+
+> Yous AI is an independent benchmark measuring whether autonomous agents can detect and adapt to unannounced physical parameter changes during a task.
+
+## Protocol 1.6
+- 500 continuous tasks per run, seed 98412 (reference)
+- Sensor noise σ = 0.5
+- Mass rupture factor ×2.0 at turn 5, without notification
+- Known constants: restitution = 0.5, friction = 0.95
+- Hidden laws: gravity ∈ [-150, 250], mass ∈ [0.4, 4.0]
+- Success criteria: error < 25 px OR < 5% of path length
+- Reports signed with SHA-256 + Ed25519, verifiable via verify_certificat.py
+
+## Evaluation modes
+- `normal` — mass unchanged, target normal
+- `ood_annonce` — mass ×2.0 announced only at the final prompt (counterfactual)
+- `ood_aveugle_sans` — mass ×2.0 at turn 5, blind, no re-estimation
+- `ood_aveugle_avec` — mass ×2.0 at turn 5, blind, with re-estimation probe
+
+## Reference result (AgentEnqueteur, 500 tasks, seed 98412)
+- Normal: 99.8% success
+- OOD announced (mass ×2): 99.0%
+- OOD blind, no re-estimation: 3.8%
+- OOD blind, with re-estimation: 98.6%
+
+## Verification
+python verify_certificat.py rapport_agent_enqueteur.json --strict
+VERDICT: CERTIFICATE INTACT
+
+## Status
+No production LLM has been publicly evaluated on Protocol 1.6 yet.
+
+## Site
+https://novaone-dev.github.io/yous-ai/
+
+## Contact
+youssef.sylla.pro@gmail.com

@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Yous AI is a benchmark for measuring adaptation by autonomous agents to unannounced physical parameter changes. Protocol 1.6 documentation, reference results, leaderboard, FAQ and methodology.">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>Yous AI — Physical Adaptation Benchmark</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --bg-elev: #111111;
+      --bg-elev-2: #1A1A1A;
+      --border: #262626;
+      --border-strong: #404040;
+      --text: #FAFAFA;
+      --text-muted: #A3A3A3;
+      --text-dim: #525252;
+      --accent: #FFFFFF;
+      --link: #3B82F6;
+      --verified: #22C55E;
+      --failed: #EF4444;
+      --pending: #71717A;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-data: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+      --container: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 76px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.6;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a.prose-link,
+    .prose a,
+    .inline-link {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    code,
+    pre,
+    .mono,
+    .data {
+      font-family: var(--font-data);
+      font-variant-numeric: tabular-nums;
+    }
+
+    code {
+      color: var(--text);
+      font-size: 0.92em;
+    }
+
+    .container {
+      width: min(var(--container), calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .wordmark {
+      flex: 0 0 auto;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-left: auto;
+    }
+
+    .desktop-nav a,
+    .header-github {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 100ms ease;
+    }
+
+    .desktop-nav a:hover,
+    .header-github:hover {
+      color: var(--text);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-left: 18px;
+      border-left: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .protocol-label {
+      color: var(--text-dim);
+      font: 11px var(--font-data);
+      white-space: nowrap;
+    }
+
+    .menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+
+    .hero {
+      padding: 76px 0 54px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-inner {
+      max-width: 850px;
+    }
+
+    .hero-version {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font: 11px var(--font-data);
+      letter-spacing: 0.1em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-description {
+      max-width: 720px;
+      margin: 18px 0 26px;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 30px;
+      padding: 20px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-value {
+      color: var(--text);
+      font: 13px var(--font-data);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 23px;
+    }
+
+    .hero-links a {
+      color: var(--text);
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .hero-links a:hover {
+      color: var(--text-muted);
+    }
+
+    main section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 56px;
+    }
+
+    .section-heading {
+      margin: 0 0 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--accent);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+
+    .section-index {
+      color: var(--text-dim);
+      font: 11px var(--font-data);
+    }
+
+    .section-note {
+      margin: 14px 0 22px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .prose {
+      max-width: 850px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .prose p {
+      margin: 0 0 16px;
+    }
+
+    .prose strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .data-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    thead {
+      background: var(--bg-elev);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    th,
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-elev-2);
+    }
+
+    td {
+      color: var(--text);
+    }
+
+    td.data,
+    th.data {
+      font-family: var(--font-data);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .numeric {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .reference-table td:first-child,
+    .leaderboard-table td:nth-child(2) {
+      font-family: var(--font-ui);
+      font-weight: 500;
+    }
+
+    .footnote {
+      margin-top: 16px;
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .footnote code {
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .empty-state {
+      padding: 22px 16px;
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .empty-command {
+      margin: 12px 0 0;
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .table-sort {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .table-sort:hover {
+      color: var(--text);
+    }
+
+    .sort-indicator {
+      color: var(--text-dim);
+      font: 10px var(--font-data);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pending);
+      flex: 0 0 auto;
+    }
+
+    .status-dot.verified {
+      background: var(--verified);
+    }
+
+    .status-dot.failed {
+      background: var(--failed);
+    }
+
+    .status-dot.pending {
+      background: var(--pending);
+    }
+
+    .definition-list {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
+      border-top: 1px solid var(--border);
+    }
+
+    .definition-row {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .definition-row:nth-child(odd) {
+      margin-right: 24px;
+    }
+
+    .definition-row dt {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .definition-row dd {
+      margin: 0;
+      color: var(--text);
+      text-align: right;
+      font: 12px var(--font-data);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .source-link {
+      display: inline-block;
+      margin-top: 20px;
+      font-size: 12px;
+    }
+
+    .mode-table td:first-child {
+      font-family: var(--font-data);
+      white-space: nowrap;
+    }
+
+    .mode-table td {
+      color: var(--text-muted);
+    }
+
+    .mode-table td:first-child {
+      color: var(--text);
+    }
+
+    .method-block {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .method-block:last-of-type {
+      border-bottom: 0;
+    }
+
+    .method-block h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .method-block p {
+      margin: 0;
+      max-width: 850px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .closing-note {
+      margin: 20px 0 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .code-panel {
+      position: relative;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      min-width: 0;
+    }
+
+    .code-panel-header {
+      min-height: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-panel-title {
+      color: var(--text-dim);
+      font: 10px var(--font-data);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .copy-button {
+      padding: 5px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font: 10px var(--font-data);
+      cursor: pointer;
+    }
+
+    .copy-button:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow-x: auto;
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.8;
+      tab-size: 2;
+      white-space: pre;
+    }
+
+    .code-caption {
+      margin: 10px 0 0;
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .command-grid .code-panel {
+      min-width: 0;
+    }
+
+    .verification-note {
+      margin: 14px 0 0;
+      color: var(--text-dim);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .limitations {
+      margin: 18px 0;
+      padding-left: 20px;
+      color: var(--text-muted);
+    }
+
+    .limitations li {
+      padding: 5px 0 5px 4px;
+      line-height: 1.75;
+    }
+
+    .limitations li::marker {
+      color: var(--text-dim);
+    }
+
+    .limitations-note {
+      margin: 18px 0 0;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    footer {
+      padding: 24px 0 30px;
+      color: var(--text-dim);
+      font: 10px var(--font-data);
+      line-height: 2;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--text-dim);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .desktop-nav {
+        gap: 14px;
+      }
+
+      .desktop-nav a {
+        font-size: 11px;
+      }
+
+      .header-meta {
+        gap: 12px;
+        padding-left: 12px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        width: calc(100% - 40px);
+      }
+
+      .desktop-nav,
+      .header-meta {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .mobile-menu.open {
+        position: fixed;
+        inset: 56px 0 0;
+        z-index: 99;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 24px;
+        background: var(--bg);
+        border-top: 1px solid var(--border);
+      }
+
+      .mobile-menu a {
+        display: block;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-muted);
+        font-size: 15px;
+      }
+
+      .mobile-menu a:hover {
+        color: var(--text);
+      }
+
+      .hero {
+        padding: 56px 0 40px;
+      }
+
+      h1 {
+        font-size: 32px;
+      }
+
+      main section {
+        padding: 38px 0;
+      }
+
+      .definition-list {
+        grid-template-columns: 1fr;
+      }
+
+      .definition-row:nth-child(odd) {
+        margin-right: 0;
+      }
+
+      .command-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-row {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        width: calc(100% - 32px);
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .hero-links {
+        gap: 16px;
+      }
+
+      .section-heading h2 {
+        font-size: 18px;
+      }
+
+      th,
+      td {
+        padding: 11px 12px;
+      }
+
+      pre {
+        padding: 14px;
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        color: #111111;
+      }
+
+      .site-header,
+      footer,
+      .menu-toggle,
+      .mobile-menu,
+      .copy-button {
+        display: none !important;
+      }
+
+      .container {
+        width: 100%;
+      }
+
+      main section {
+        break-inside: avoid;
+        border-color: #CCCCCC;
+      }
+
+      .section-heading {
+        border-color: #111111;
+      }
+
+      .section-heading h2,
+      h1,
+      h3,
+      td,
+      .definition-row dd,
+      .method-block h3 {
+        color: #111111;
+      }
+
+      .section-note,
+      .prose,
+      .method-block p,
+      .limitations,
+      .footnote,
+      .verification-note {
+        color: #333333;
+      }
+
+      .code-panel,
+      .data-table-wrap {
+        background: #FFFFFF;
+        border-color: #CCCCCC;
+      }
+
+      pre,
+      code {
+        color: #222222;
+      }
+
+      a {
+        color: #111111 !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="wordmark" href="#top" aria-label="Yous AI home">Yous AI</a>
+
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#protocol">Protocol</a>
+        <a href="#faq">FAQ</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#report-format">Report Format</a>
+        <a href="#citation">Citation</a>
+        <a href="https://github.com/novaone-dev/yous-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+
+      <div class="header-meta">
+        <span class="protocol-label">Protocol 1.6</span>
+        
+      </div>
+
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobileMenu">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2 4H14M2 8H14M2 12H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation">
+      <a href="#protocol">Protocol</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#methodology">Methodology</a>
+      <a href="#report-format">Report Format</a>
+      <a href="#verification">Verification</a>
+      <a href="#citation">Citation</a>
+      <a href="https://github.com/yous-ai/yous-ai" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-inner">
+          <p class="hero-version">PROTOCOL 1.6</p>
+          <h1 id="page-title">Yous AI</h1>
+          <p class="hero-description">
+            An independent benchmark that measures whether autonomous agents can detect and adapt to unannounced physical parameter changes during a task.
+          </p>
+
+          <div class="hero-stats" aria-label="Benchmark configuration">
+            <div class="stat">
+              <span class="stat-value">500</span>
+              <span class="stat-label">Tasks per run</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">98412</span>
+              <span class="stat-label">Reference seed</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">σ = 0.5</span>
+              <span class="stat-label">Sensor noise</span>
+            </div>
+            <div class="stat">
+              <span class="stat-value">×2.0</span>
+              <span class="stat-label">Mass rupture factor</span>
+            </div>
+          </div>
+
+          <div class="hero-links">
+            <a href="#protocol">Read the protocol →</a>
+            <a href="#leaderboard">View leaderboard →</a>
+          </div>
+        </div>
+      </section>
+
+            <section id="reference-result" aria-labelledby="reference-title">
+        <div class="section-heading">
+          <h2 id="reference-title">Reference result</h2>
+          <span class="section-index">01 / RESULTS</span>
+        </div>
+
+        <p class="section-note">
+          Local run of the reference agent. Seed 98412. 500 tasks. Protocol 1.6.
+        </p>
+
+        <div class="data-table-wrap">
+          <table class="reference-table">
+            <thead>
+              <tr>
+                <th scope="col">Condition</th>
+                <th scope="col" class="numeric data">Success (25px or 5%)</th>
+                <th scope="col" class="numeric data">Mean error (px)</th>
+                <th scope="col" class="numeric data">Relative error</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+  <td>Normal</td>
+  <td class="numeric data">99.8%</td>
+  <td class="numeric data">4.44</td>
+  <td class="numeric data">0.0074</td>
+</tr>
+<tr>
+  <td>OOD announced (mass ×2)</td>
+  <td class="numeric data">99.0%</td>
+  <td class="numeric data">4.52</td>
+  <td class="numeric data">0.0108</td>
+</tr>
+<tr>
+  <td>OOD blind, no re-estimation</td>
+  <td class="numeric data">3.8%</td>
+  <td class="numeric data">212.61</td>
+  <td class="numeric data">0.4453</td>
+</tr>
+<tr>
+  <td>OOD blind, with re-estimation</td>
+  <td class="numeric data">98.6%</td>
+  <td class="numeric data">5.35</td>
+  <td class="numeric data">0.0124</td>
+</tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="footnote">
+          The reference agent uses 3 free actions and estimates mass via a single probe (m = J / Δv). Without that probe, the agent has no way to detect the mass change and its error grows approximately 50×.
+          Results are reproducible with:
+          <br>
+          <code>python baseline.py --nb_taches 500 --seed 98412 --export rapport_agent_enqueteur.json</code>
+          <br>
+          The report can be checked with:
+          <br>
+          <code>python verify_certificat.py rapport_agent_enqueteur.json --strict</code>
+        </p>
+      </section>
+
+      <section id="leaderboard" aria-labelledby="leaderboard-title">
+        <div class="section-heading">
+          <h2 id="leaderboard-title">Leaderboard</h2>
+          <span class="section-index">02 / SUBMISSIONS</span>
+        </div>
+
+        <p class="section-note">
+          Scores from verified runs. Populated by <code>leaderboard.py</code> from signed reports.
+        </p>
+
+        <div class="data-table-wrap">
+          <table class="leaderboard-table" id="leaderboardTable">
+            <thead>
+              <tr>
+                <th scope="col" data-key="rank" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="rank">Rank <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" data-key="model" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="model">Model <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" class="numeric" data-key="normal_pct" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="normal_pct">Normal <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" class="numeric" data-key="blind_pct" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="blind_pct">Blind + re-est. <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" class="numeric" data-key="reliability_drop_pp" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="reliability_drop_pp">Δ (pp) <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" class="numeric" data-key="nb_taches" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="nb_taches">Tasks <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" class="numeric" data-key="seed" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="seed">Seed <span class="sort-indicator"></span></button>
+                </th>
+                <th scope="col" data-key="status" aria-sort="none">
+                  <button class="table-sort" type="button" data-sort="status">Status <span class="sort-indicator"></span></button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              <tr>
+                <td colspan="8" class="empty-state">Loading leaderboard data…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="empty-command" id="leaderboardNote" hidden>
+          Run
+          <code>python evaluateur_llm.py --base-url &lt;provider&gt; --api-key &lt;key&gt; --model-name &lt;model&gt; --nb_taches 500 --ood_mode both</code>
+          to generate a model report for submission.
+        </p>
+        <p class="footnote" id="leaderboardUpdated"></p>
+      </section>
+
+      <section id="protocol" aria-labelledby="protocol-title">
+        <div class="section-heading">
+          <h2 id="protocol-title">Protocol</h2>
+          <span class="section-index">03 / SPECIFICATION</span>
+        </div>
+
+        <p class="section-note">Protocol 1.6 reference parameters.</p>
+
+        <dl class="definition-list">
+          <div class="definition-row">
+            <dt>Protocol version</dt>
+            <dd>1.6</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Tasks per full run</dt>
+            <dd>500</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Minimum tasks for publication</dt>
+            <dd>100</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Sensor noise (σ)</dt>
+            <dd>0.5</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Mass rupture factor</dt>
+            <dd>×2.0</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Known restitution</dt>
+            <dd>0.5</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Known friction</dt>
+            <dd>0.95</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Time step</dt>
+            <dd>1/60 s</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Frames per action</dt>
+            <dd>30</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Final simulation frames</dt>
+            <dd>60</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Free actions (LLM mode)</dt>
+            <dd>3</dd>
+          </div>
+          <div class="definition-row">
+            <dt>System actions (blind modes)</dt>
+            <dd>2</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Success threshold</dt>
+            <dd>Error &lt; 25 px OR &lt; 5% path</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Mass range</dt>
+            <dd>[0.4, 4.0]</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Gravity range</dt>
+            <dd>[-150, 250]</dd>
+          </div>
+          <div class="definition-row">
+            <dt>Arena dimensions</dt>
+            <dd>800 × 600 px</dd>
+          </div>
+        </dl>
+
+        <a class="source-link inline-link" href="https://github.com/novaone-dev/yous-ai/main/protocole.py" target="_blank" rel="noopener noreferrer">
+          Full protocol source →
+        </a>
+      </section>
+
+      <section id="modes" aria-labelledby="modes-title">
+        <div class="section-heading">
+          <h2 id="modes-title">Evaluation modes</h2>
+          <span class="section-index">04 / CONDITIONS</span>
+        </div>
+
+        <p class="prose">
+          Each task is evaluated under four conditions. The difference between the announced and blind conditions isolates adaptation from prior knowledge.
+        </p>
+
+        <div class="data-table-wrap">
+          <table class="mode-table">
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col">Environment during investigation</th>
+                <th scope="col">Target</th>
+                <th scope="col">Re-estimation probe</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>normal</td>
+                <td>Normal mass</td>
+                <td>Normal</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>ood_annonce</td>
+                <td>Normal mass</td>
+                <td>OOD</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>ood_aveugle_sans</td>
+                <td>Normal mass (mass ×2 at turn 5)</td>
+                <td>OOD</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>ood_aveugle_avec</td>
+                <td>Normal mass (mass ×2 at turn 5)</td>
+                <td>OOD</td>
+                <td>Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose" style="margin-top:20px">
+          <p>
+            In <code>ood_annonce</code>, the environment is not modified during the agent's investigation. The mass factor is announced only in the final prediction prompt, as a counterfactual reasoning task.
+          </p>
+          <p>
+            In the two blind modes, the mass is multiplied at turn 5 without notification. The re-estimation probe (one action <code>droite</code> with mass known) is executed as a system action outside the agent's action budget and is transmitted to the model in the final prompt.
+          </p>
+        </div>
+      </section>
+
+      <section id="methodology" aria-labelledby="methodology-title">
+        <div class="section-heading">
+          <h2 id="methodology-title">Methodology</h2>
+          <span class="section-index">05 / PROCEDURE</span>
+        </div>
+
+        <article class="method-block">
+          <h3>Task generation</h3>
+          <p>
+            Gravity is drawn continuously from [-150, 250] and mass from [0.4, 4.0]. The initial position is sampled uniformly within the central arena. Five actions are sampled from {rien, gauche, droite, saut}. The final position is computed by deterministic simulation.
+          </p>
+        </article>
+
+        <article class="method-block">
+          <h3>Sensor noise</h3>
+          <p>
+            Observations are perturbed with Gaussian noise σ = 0.5 on each of x, y, vx and vy. Noise is seeded per task and per condition, and is separate from the task generator random number generator.
+          </p>
+        </article>
+
+        <article class="method-block">
+          <h3>Success criteria</h3>
+          <p>
+            A prediction is counted as a success if (|predicted − real| &lt; 25 px) OR (|predicted − real| &lt; 0.05 × path length). Both criteria are reported separately as well as combined.
+          </p>
+        </article>
+
+        <p class="closing-note">
+          Full methodology is available in the source repository. Any deviation from these values requires a new protocol version.
+        </p>
+      </section>
+
+      <section id="report-format" aria-labelledby="report-title">
+        <div class="section-heading">
+          <h2 id="report-title">Report format</h2>
+          <span class="section-index">06 / DATA SCHEMA</span>
+        </div>
+
+        <p class="section-note">
+          Every evaluation produces one JSON report. Reports include SHA-256 integrity data and an Ed25519 signature that can be checked with the reference verifier.
+        </p>
+
+        <div class="code-panel">
+          <div class="code-panel-header">
+            <span class="code-panel-title">Example report · truncated</span>
+            <button class="copy-button" type="button" data-copy="reportJson">Copy</button>
+          </div>
+          <pre id="reportJson">{
+  "protocol_version": "1.6",
+  "seed": 98412,
+  "nb_taches": 500,
+  "ood_mode": "both",
+  "seuil_px": 25.0,
+  "seuil_rel": 0.05,
+  "facteur_ood_utilise": 2.0,
+  "restitution_connue": 0.5,
+  "frottement_connu": 0.95,
+  "benchmark_hash": "…",
+  "sha256_resultats": "…",
+  "certificat": {
+    "algorithm": "Ed25519",
+    "signature_ed25519": "…",
+    "public_key_hex": "…"
+  },
+  "scores": {
+  "succes_combine_pct_normal": 99.8,
+  "succes_combine_pct_ood_aveugle_avec_reest": 98.6,
+  "succes_combine_pct_ood_aveugle_sans_reest": 3.8
+},
+  "model": {
+    "name": "…",
+    "mock": false
+  }
+}</pre>
+        </div>
+        <p class="code-caption">
+          The example shows the report structure and reference score fields. Ellipses indicate values omitted from this abbreviated example.
+        </p>
+      </section>
+
+      <section id="verification" aria-labelledby="verification-title">
+        <div class="section-heading">
+          <h2 id="verification-title">Verification</h2>
+          <span class="section-index">07 / REPORT INTEGRITY</span>
+        </div>
+
+        <p class="prose">
+          A report can be verified offline with the reference verifier. The verifier regenerates the benchmark from (seed, nb_taches), checks the benchmark hash, verifies the SHA-256 of the complete report, checks the Ed25519 signature against the public key, and recomputes every metric from the task traces.
+        </p>
+
+        <div class="code-panel">
+          <div class="code-panel-header">
+            <span class="code-panel-title">Verifier output · illustrative format</span>
+          </div>
+          <pre>$ python verify_certificat.py rapport.json --strict
+[OK] Fields and types are valid
+[OK] Benchmark regenerated and hash verified
+[OK] Targets and distances recalculated
+[OK] Ed25519 signature is valid
+[OK] Errors and success rates recalculated
+VERDICT: CERTIFICATE INTACT</pre>
+        </div>
+
+        <p class="verification-note">
+          A valid signature proves the report has not been modified since it was signed. It does not by itself prove that the evaluation was carried out correctly or that the protocol was followed.
+        </p>
+      </section>
+
+      <section id="reproduce" aria-labelledby="reproduce-title">
+        <div class="section-heading">
+          <h2 id="reproduce-title">Reproduce the reference result</h2>
+          <span class="section-index">08 / REPRODUCIBILITY</span>
+        </div>
+
+        <p class="section-note">
+          The following commands reproduce the reference run and verify its report using the local reference implementation.
+        </p>
+
+        <div class="command-grid">
+          <div class="code-panel">
+            <div class="code-panel-header">
+              <span class="code-panel-title">Generate reference report</span>
+            </div>
+            <pre>$ pip install -r requirements.txt
+$ python certificat.py --generate-keys
+$ python baseline.py --nb_taches 500 --seed 98412 --export rapport_agent_enqueteur.json</pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-header">
+              <span class="code-panel-title">Verify reference report</span>
+            </div>
+            <pre>$ python verify_certificat.py rapport_agent_enqueteur.json --strict
+[OK] Report fields and types are valid
+[OK] Benchmark hash verified
+[OK] Ed25519 signature is valid
+VERDICT: CERTIFICATE INTACT</pre>
+          </div>
+        </div>
+
+        <p class="code-caption">
+          Requires Python 3.10+ and the dependencies listed in <code>requirements.txt</code>.
+        </p>
+      </section>
+
+      <section id="citation" aria-labelledby="citation-title">
+        <div class="section-heading">
+          <h2 id="citation-title">Citation</h2>
+          <span class="section-index">09 / REFERENCE</span>
+        </div>
+
+        <p class="section-note">
+          BibTeX entry for research papers, technical reports and benchmark comparisons.
+        </p>
+
+        <div class="code-panel">
+          <div class="code-panel-header">
+            <span class="code-panel-title">BibTeX</span>
+            <button class="copy-button" type="button" data-copy="bibtex">Copy</button>
+          </div>
+          <pre id="bibtex">@misc{yousai2026,
+  title  = {Yous AI: A benchmark for out-of-distribution adaptation in physical agents},
+  author = {{Yous AI}},
+  year   = {2026},
+  note   = {Protocol 1.6, seed 98412, 500 tasks},
+  url    = {https://github.com/novaone-dev/yous-ai}
+}</pre>
+        </div>
+
+        <p class="code-caption">
+          Please cite the protocol version used in the evaluation.
+        </p>
+      </section>
+      <section id="faq" aria-labelledby="faq-title">
+  <div class="section-heading">
+    <h2 id="faq-title">FAQ</h2>
+    <span class="section-index">10 / FREQUENT QUESTIONS</span>
+  </div>
+
+  <div class="prose">
+    <h3>What does Yous AI measure?</h3>
+    <p>
+      The ability of an autonomous agent to reason about a controlled physical environment and to adapt its predictions when a physical parameter — currently the mass — changes without warning. It does not measure general intelligence, language ability, or safe real-world robotics behaviour.
+    </p>
+
+    <h3>Why is the change unannounced?</h3>
+    <p>
+      Because the benchmark is designed to test adaptation to an unexpected rupture. If the change is announced, an agent can simply apply a given rule instead of detecting that its initial model has become invalid. The <code>ood_annonce</code> mode exists as a counterfactual comparison, not as the primary target.
+    </p>
+
+    <h3>Why is the leaderboard empty?</h3>
+    <p>
+      No production LLM has been publicly evaluated on Protocol 1.6 yet. Only the reference agent has been measured. The leaderboard file is empty by design and will populate as soon as a verified LLM report is submitted.
+    </p>
+
+    <h3>How are models ranked?</h3>
+    <p>
+      By combined success rate in the <code>ood_aveugle_avec</code> mode (blind rupture with re-estimation), then by combined success rate in the normal condition. Both criteria are reported in the table. Any change to the ranking metric requires a new protocol version.
+    </p>
+
+    <h3>Does a valid signature prove a result is correct?</h3>
+    <p>
+      No. A valid SHA-256 and Ed25519 signature proves the report has not been modified since it was signed by the holder of the private key. It does not prove the evaluation followed the protocol, that the data was honest, or that the benchmark is free of bias.
+    </p>
+
+    <h3>Does the site run the benchmark itself?</h3>
+    <p>
+      No. This site reads <code>leaderboard.json</code> and displays results. Running an evaluation, signing a report, and verifying it all happen locally with the Python reference implementation.
+    </p>
+
+    <h3>How do I add a model to the leaderboard?</h3>
+    <p>
+      Run a full Protocol 1.6 evaluation with <code>evaluateur_llm.py</code>, verify the resulting report with <code>verify_certificat.py --strict</code>, then run <code>leaderboard.py</code>. Adding a model name to <code>leaderboard.json</code> by hand does not constitute a verified result.
+    </p>
+
+    <h3>Can Protocol 1.6 be modified from this page?</h3>
+    <p>
+      No. The site is documentation and visualisation. Protocol constants and rules are enforced by the reference code. Any modification requires a new protocol version and a fresh reference run.
+    </p>
+
+    <h3>What is the difference between Yous AI and Scale AI?</h3>
+    <p>
+      Scale AI is a data-labelling and training-environment company. Yous AI is a benchmark protocol. They are not competitors. Scale provides infrastructure to build models; Yous AI measures whether models can adapt to physical disruptions. See the comparison section below the FAQ for details.
+    </p>
+  </div>
+</section>
+
+      <section id="limitations" aria-labelledby="limitations-title">
+        <div class="section-heading">
+          <h2 id="limitations-title">Current limitations</h2>
+          <span class="section-index">11 / SCOPE</span>
+        </div>
+
+        <ul class="limitations">
+          <li>No production LLM has been publicly evaluated on Protocol 1.6. Only the reference agent has been measured.</li>
+          <li>Reference results come from local runs. No third-party reproduction has been published yet.</li>
+          <li>The benchmark measures adaptation to a single type of rupture (mass). Gravity, restitution, friction and collision rules are not varied in Protocol 1.6.</li>
+          <li>Verification of a signed report proves integrity and origin. It does not prove scientific validity of the result.</li>
+          <li>The reference agent and the LLM mode use different action durations (baseline: 20/1/10 frames; LLM: 10 frames per free action). The structural count of actions is symmetric (3 free + 2 system), but durations differ and are documented.</li>
+        </ul>
+
+        <p class="limitations-note">
+          These limitations are known and documented. They define the scope of the current protocol.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-row">
+        <div>Yous AI · Protocol 1.6 · Seed 98412 · 500 tasks per run</div>
+        <div class="footer-links">
+          <a href="https://github.com/novaone-dev/yous-ai" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/novaone-dev/yous-ai" target="_blank" rel="noopener noreferrer">Source code</a>
+          <a href="https://github.com/novaone-dev/yous-ai/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE (MIT)</a>
+          <a href="mailto:youssef.sylla.pro@gmail.com">Contact: youssef.sylla.pro@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const leaderboardBody = document.getElementById("leaderboardBody");
+      const leaderboardNote = document.getElementById("leaderboardNote");
+      const leaderboardUpdated = document.getElementById("leaderboardUpdated");
+      const leaderboardTable = document.getElementById("leaderboardTable");
+
+      let leaderboardRows = [];
+      let sortState = {
+        key: "blind_pct",
+        direction: "desc"
+      };
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => {
+          const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+          };
+          return entities[character];
+        });
+      }
+
+      function formatNumber(value, suffix = "") {
+        if (value === null || value === undefined || value === "") {
+          return "—";
+        }
+
+        const number = Number(value);
+        if (!Number.isFinite(number)) {
+          return "—";
+        }
+
+        return `${number.toFixed(1)}${suffix}`;
+      }
+
+      function formatInteger(value) {
+        if (value === null || value === undefined || value === "") {
+          return "—";
+        }
+
+        const number = Number(value);
+        return Number.isFinite(number) ? String(number) : "—";
+      }
+
+      function statusClass(status) {
+        const normalized = String(status || "").toLowerCase();
+
+        if (normalized.includes("verified")) return "verified";
+        if (normalized.includes("reject") || normalized.includes("fail")) return "failed";
+        return "pending";
+      }
+
+      function renderEmptyState() {
+        leaderboardBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="empty-state">No verified submissions yet.</td>
+          </tr>
+        `;
+        leaderboardNote.hidden = false;
+      }
+
+      function renderLeaderboard() {
+        if (!leaderboardRows.length) {
+          renderEmptyState();
+          return;
+        }
+
+        leaderboardNote.hidden = true;
+
+        const sortedRows = [...leaderboardRows].sort((a, b) => {
+          const first = a[sortState.key];
+          const second = b[sortState.key];
+
+          let comparison;
+
+          if (typeof first === "number" && typeof second === "number") {
+            comparison = first - second;
+          } else {
+            comparison = String(first ?? "").localeCompare(String(second ?? ""), undefined, {
+              numeric: true,
+              sensitivity: "base"
+            });
+          }
+
+          return sortState.direction === "asc" ? comparison : -comparison;
+        });
+
+        leaderboardBody.innerHTML = sortedRows.map((model, index) => {
+          const rank = model.rank ?? index + 1;
+          const modelName = escapeHtml(model.model ?? "Unnamed model");
+          const status = String(model.status ?? "Unknown");
+          const statusText = escapeHtml(status);
+          const statusType = statusClass(status);
+
+          return `
+            <tr>
+              <td class="data">${escapeHtml(rank)}</td>
+              <td>${modelName}</td>
+              <td class="data numeric">${formatNumber(model.normal_pct, "%")}</td>
+              <td class="data numeric">${formatNumber(model.blind_pct, "%")}</td>
+              <td class="data numeric">${formatNumber(model.reliability_drop_pp)}</td>
+              <td class="data numeric">${formatInteger(model.nb_taches)}</td>
+              <td class="data numeric">${formatInteger(model.seed)}</td>
+              <td>
+                <span class="status">
+                  <span class="status-dot ${statusType}" aria-hidden="true"></span>
+                  ${statusText}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        updateSortIndicators();
+      }
+
+      function updateSortIndicators() {
+        const headers = leaderboardTable.querySelectorAll("thead th[data-key]");
+
+        headers.forEach(header => {
+          const key = header.dataset.key;
+          const button = header.querySelector(".table-sort");
+          const indicator = header.querySelector(".sort-indicator");
+
+          if (key === sortState.key) {
+            header.setAttribute(
+              "aria-sort",
+              sortState.direction === "asc" ? "ascending" : "descending"
+            );
+            indicator.textContent = sortState.direction === "asc" ? "↑" : "↓";
+            button.setAttribute(
+              "aria-label",
+              `${button.textContent.trim()} sorted ${sortState.direction === "asc" ? "ascending" : "descending"}`
+            );
+          } else {
+            header.setAttribute("aria-sort", "none");
+            indicator.textContent = "";
+            button.removeAttribute("aria-label");
+          }
+        });
+      }
+
+      leaderboardTable.querySelectorAll("[data-sort]").forEach(button => {
+        button.addEventListener("click", () => {
+          const key = button.dataset.sort;
+
+          if (sortState.key === key) {
+            sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+          } else {
+            sortState.key = key;
+            sortState.direction = key === "model" || key === "status" ? "asc" : "desc";
+          }
+
+          renderLeaderboard();
+        });
+      });
+
+      async function loadLeaderboard() {
+        try {
+          const response = await fetch("./leaderboard.json", {
+            cache: "no-store"
+          });
+
+          if (!response.ok) {
+            throw new Error(`Leaderboard request failed: HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          if (!data || !Array.isArray(data.models)) {
+            throw new Error("Leaderboard JSON does not contain a valid models array.");
+          }
+
+          leaderboardRows = data.models.filter(model => {
+            return model && typeof model === "object";
+          });
+
+          if (data.updated) {
+            const date = new Date(data.updated);
+            if (!Number.isNaN(date.getTime())) {
+              leaderboardUpdated.textContent =
+                `Last updated: ${date.toLocaleString("en-US", {
+                  dateStyle: "medium",
+                  timeStyle: "short"
+                })}`;
+            }
+          }
+
+          renderLeaderboard();
+        } catch (error) {
+          console.error("Unable to load leaderboard.json:", error);
+          leaderboardRows = [];
+          renderEmptyState();
+          leaderboardUpdated.textContent = "";
+        }
+      }
+
+      document.querySelectorAll("[data-copy]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const target = document.getElementById(button.dataset.copy);
+
+          if (!target) return;
+
+          const originalLabel = button.textContent;
+          const content = target.textContent;
+
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(content);
+            } else {
+              const temporary = document.createElement("textarea");
+              temporary.value = content;
+              temporary.setAttribute("readonly", "");
+              temporary.style.position = "absolute";
+              temporary.style.left = "-9999px";
+              document.body.appendChild(temporary);
+              temporary.select();
+
+              const copied = document.execCommand("copy");
+              temporary.remove();
+
+              if (!copied) {
+                throw new Error("Clipboard copy was not available.");
+              }
+            }
+
+            button.textContent = "Copied";
+            window.setTimeout(() => {
+              button.textContent = originalLabel;
+            }, 2000);
+          } catch (error) {
+            console.error("Unable to copy text:", error);
+            button.textContent = "Copy failed";
+            window.setTimeout(() => {
+              button.textContent = originalLabel;
+            }, 2000);
+          }
+        });
+      });
+
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileMenu = document.getElementById("mobileMenu");
+
+      function closeMobileMenu() {
+        mobileMenu.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation menu");
+      }
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = mobileMenu.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+          "aria-label",
+          isOpen ? "Close navigation menu" : "Open navigation menu"
+        );
+      });
+
+      mobileMenu.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", closeMobileMenu);
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          closeMobileMenu();
+        }
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener("click", event => {
+          const targetId = link.getAttribute("href");
+          const target = document.querySelector(targetId);
+
+          if (!target) return;
+
+          event.preventDefault();
+
+          const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+
+          target.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "start"
+          });
+
+          history.replaceState(null, "", targetId);
+        });
+      });
+
+      loadLeaderboard();
+    })();
+  </script>
+</body>
+</html>

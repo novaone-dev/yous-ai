@@ -1,0 +1,36 @@
+# Secrets — NEVER commit
+.env
+.env.*
+*.pem
+!yous_public_key.pem
+
+# Old/test files
+test.json
+benchmark.json
+translate_to_english.py
+rapport_mock.json
+rapport_audit.json
+rapport_test*.json
+rapport_baseline.json
+generate_leaderboard.py
+serveur.py
+verif_hash.py
+test_llm_simule.py
+
+# Runs
+runs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

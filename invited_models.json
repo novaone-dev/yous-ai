@@ -1,0 +1,27 @@
+{
+  "updated": "2026-12-17T11:07:19.167389+00:00",
+  "protocol_version": "1.6",
+  "note": "Modèles non évalués publiquement.",
+  "models": [
+    {
+      "name": "GPT-4o",
+      "status": "Not evaluated"
+    },
+    {
+      "name": "Claude",
+      "status": "Not evaluated"
+    },
+    {
+      "name": "Gemini",
+      "status": "Not evaluated"
+    },
+    {
+      "name": "DeepSeek",
+      "status": "Not evaluated"
+    },
+    {
+      "name": "Llama",
+      "status": "Not evaluated"
+    }
+  ]
+}
