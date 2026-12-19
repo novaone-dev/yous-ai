@@ -1,37 +1,73 @@
 # Yous AI — Physical Adaptation Benchmark
 
-> Yous AI is an independent benchmark measuring whether autonomous agents can detect and adapt to unannounced physical parameter changes during a task.
+> Yous AI is an independent benchmark designed to evaluate whether autonomous agents can detect, reason about, and adapt to unannounced changes in physical system parameters during a task.
 
-## Protocol 1.6
-- 500 continuous tasks per run, seed 98412 (reference)
-- Sensor noise σ = 0.5
-- Mass rupture factor ×2.0 at turn 5, without notification
-- Known constants: restitution = 0.5, friction = 0.95
-- Hidden laws: gravity ∈ [-150, 250], mass ∈ [0.4, 4.0]
-- Success criteria: error < 25 px OR < 5% of path length
-- Reports signed with SHA-256 + Ed25519, verifiable via verify_certificat.py
+## Project
+
+Yous AI provides a reproducible evaluation framework for physical adaptation under distribution shifts. Protocol 1.6 defines the evaluation conditions, task structure, success criteria, and report verification process.
+
+The benchmark is designed to support research, model evaluation, and technical comparison. Results should always be interpreted in the context of the protocol version, evaluation mode, task count, and random seed.
+
+- Website: https://novaone-dev.github.io/yous-ai/
+- Source repository: https://github.com/novaone-dev/yous-ai
+- Protocol version: 1.6
+- License: MIT
+
+## Protocol 1.6 — Reference configuration
+
+- Tasks per run: 500
+- Reference random seed: 98412
+- Sensor noise: σ = 0.5
+- Mass change factor: ×2.0 at turn 5 in blind OOD modes
+- Mass change notification: none in blind OOD modes
+- Restitution coefficient: 0.5
+- Friction coefficient: 0.95
+- Hidden gravity range: [-150, 250]
+- Hidden mass range: [0.4, 4.0]
+- Success criterion: prediction error < 25 pixels OR < 5% of path length
+
+The reference seed and configuration are provided to support reproducibility. Comparisons should use matching protocol versions and documented evaluation conditions.
 
 ## Evaluation modes
-- `normal` — mass unchanged, target normal
-- `ood_annonce` — mass ×2.0 announced only at the final prompt (counterfactual)
-- `ood_aveugle_sans` — mass ×2.0 at turn 5, blind, no re-estimation
-- `ood_aveugle_avec` — mass ×2.0 at turn 5, blind, with re-estimation probe
 
-## Reference result (AgentEnqueteur, 500 tasks, seed 98412)
-- Normal: 99.8% success
-- OOD announced (mass ×2): 99.0%
-- OOD blind, no re-estimation: 3.8%
-- OOD blind, with re-estimation: 98.6%
+### normal
 
-## Verification
+The system is evaluated under the standard conditions, without a mass change.
+
+### ood_annonce
+
+The mass change factor is announced in the final prediction prompt. The physical environment is not modified during the investigation phase. The final prediction is evaluated using the announced mass factor.
+
+This is a counterfactual evaluation mode.
+
+### ood_aveugle_sans
+
+The mass changes by a factor of ×2.0 at turn 5 without notification. The agent does not perform a re-estimation probe before its final prediction.
+
+### ood_aveugle_avec
+
+The mass changes by a factor of ×2.0 at turn 5 without notification. The agent can perform a re-estimation probe before its final prediction.
+
+## Published reference results
+
+The following figures are the documented reference results for AgentEnqueteur using 500 tasks and seed 98412.
+
+| Evaluation mode | Reported success rate |
+|---|---:|
+| Normal | 99.8% |
+| OOD announced | 99.0% |
+| OOD blind, without re-estimation | 3.8% |
+| OOD blind, with re-estimation | 98.6% |
+
+These are reference-agent results. They must not be interpreted as results obtained by GPT, Claude, Gemini, DeepSeek, Llama, or another production LLM.
+
+No production LLM has yet been publicly evaluated on Protocol 1.6.
+
+## Report integrity and verification
+
+Evaluation reports support integrity verification using SHA-256 and Ed25519 signatures.
+
+The repository provides a verification command:
+
+```bash
 python verify_certificat.py rapport_agent_enqueteur.json --strict
-VERDICT: CERTIFICATE INTACT
-
-## Status
-No production LLM has been publicly evaluated on Protocol 1.6 yet.
-
-## Site
-https://novaone-dev.github.io/yous-ai/
-
-## Contact
-youssef.sylla.pro@gmail.com

@@ -13,7 +13,7 @@ rapport_audit.json
 rapport_test*.json
 rapport_baseline.json
 generate_leaderboard.py
-serveur.py
+serveur_LOCAL_ONLY.py
 verif_hash.py
 test_llm_simule.py
 
