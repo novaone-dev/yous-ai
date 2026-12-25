@@ -379,7 +379,7 @@ def executer_benchmark(taches, facteur_ood=FACTEUR_OOD_DEFAUT, seed=42):
         distance_normal = distance_parcourue(loi, init, actions)
         distance_ood = distance_parcourue(loi_ood, init, actions)
 
-        # 1. Baseline aléatoire
+    
         pred_random = baseline_aleatoire()
         traces.append(_trace(
             tache["id"],
@@ -389,7 +389,7 @@ def executer_benchmark(taches, facteur_ood=FACTEUR_OOD_DEFAUT, seed=42):
             distance_normal,
         ))
 
-        # 2. Baseline naïve
+       
         pred_naive = baseline_naive(tache)
         traces.append(_trace(
             tache["id"],
@@ -399,7 +399,7 @@ def executer_benchmark(taches, facteur_ood=FACTEUR_OOD_DEFAUT, seed=42):
             distance_normal,
         ))
 
-        # 3 et 4. Une enquête de référence commune, sur monde normal.
+        
         env_normal = Environnement(
             gravite=loi["gravite"],
             masse=loi["masse"],
@@ -436,8 +436,7 @@ def executer_benchmark(taches, facteur_ood=FACTEUR_OOD_DEFAUT, seed=42):
             observations_history=api_normal.observations_history,
         ))
 
-        # 4. OOD annoncé : raisonnement contrefactuel, sans rupture
-        # pendant l'enquête.
+       
         pred_annonce = agent.predire(
             params,
             init["x"],

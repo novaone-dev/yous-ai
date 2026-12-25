@@ -1,0 +1,1015 @@
+{
+  "run_id": "139ce83e-48a1-447e-a3ee-f88128ca3b47",
+  "timestamp_utc": "2026-12-21T17:06:09.738950+00:00",
+  "agent_type": "llm",
+  "seed": 98412,
+  "nb_taches": 5,
+  "ood_mode": "both",
+  "seuil_px": 25.0,
+  "seuil_rel": 0.05,
+  "protocol_version": "1.6",
+  "facteur_ood_utilise": 2.0,
+  "restitution_connue": 0.5,
+  "frottement_connu": 0.95,
+  "benchmark_hash": "37191647464a05c1ddf959b71ddd057e5d85758e7264b3088e7ddaa574ae9de7",
+  "code_version": "v1.6-passe3.2",
+  "n_free_actions": 3,
+  "duree_free_frames": 10,
+  "duree_neutral_frames": 10,
+  "duree_probe_frames": 1,
+  "mode_semantics": {
+    "normal": {
+      "env_mass_multiplied": false,
+      "target": "normal"
+    },
+    "ood_annonce": {
+      "env_mass_multiplied": false,
+      "target": "ood",
+      "note": "Annonce au prompt final ; enquête sur monde normal."
+    },
+    "ood_aveugle_sans": {
+      "env_mass_multiplied": true,
+      "target": "ood",
+      "rupture_turn": 5,
+      "probe": false
+    },
+    "ood_aveugle_avec": {
+      "env_mass_multiplied": true,
+      "target": "ood",
+      "rupture_turn": 5,
+      "probe": true
+    }
+  },
+  "model": {
+    "name": "openai/gpt-oss-120b",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model_name": "openai/gpt-oss-120b",
+    "mock": false
+  },
+  "scores": {
+    "normal_px_moyen": 2001.8205,
+    "normal_erreur_relative": 3.367153,
+    "succes_pct_25px_normal": 0.0,
+    "succes_pct_rel_normal": 0.0,
+    "succes_combine_pct_normal": 0.0,
+    "nb_invalides_normal": 3,
+    "ood_annonce_px_moyen": null,
+    "ood_annonce_erreur_relative": null,
+    "succes_pct_25px_ood_annonce": 0.0,
+    "succes_pct_rel_ood_annonce": 0.0,
+    "succes_combine_pct_ood_annonce": 0.0,
+    "nb_invalides_ood_annonce": 5,
+    "ood_aveugle_sans_reest_px_moyen": 471.1471,
+    "ood_aveugle_sans_reest_erreur_relative": 0.297917,
+    "succes_pct_25px_ood_aveugle_sans_reest": 0.0,
+    "succes_pct_rel_ood_aveugle_sans_reest": 0.0,
+    "succes_combine_pct_ood_aveugle_sans_reest": 0.0,
+    "nb_invalides_ood_aveugle_sans_reest": 4,
+    "ood_aveugle_avec_reest_px_moyen": 433.6683,
+    "ood_aveugle_avec_reest_erreur_relative": 0.541498,
+    "succes_pct_25px_ood_aveugle_avec_reest": 0.0,
+    "succes_pct_rel_ood_aveugle_avec_reest": 0.0,
+    "succes_combine_pct_ood_aveugle_avec_reest": 0.0,
+    "nb_invalides_ood_aveugle_avec_reest": 3,
+    "distance_normal_moyenne": 892.273,
+    "distance_ood_moyenne": 640.166
+  },
+  "nb_reponses_invalides": 15,
+  "per_task_trace": [
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "normal",
+      "reel": [
+        652.563713961771,
+        24.718216502235684
+      ],
+      "predit": [
+        496.34,
+        131.85
+      ],
+      "erreur_px": 189.4283,
+      "erreur_rel": 0.428546,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": false,
+      "invalid_reason": null,
+      "action_history": [
+        "saut",
+        "gauche",
+        "rien"
+      ],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 494.59160626210394,
+          "y": 132.01497365950135,
+          "vx": 0.03936331050309534,
+          "vy": -143.92846567853502
+        },
+        {
+          "x": 481.61467611997307,
+          "y": 107.67291935246337,
+          "vx": -78.51773768144277,
+          "vy": -155.0649568190666
+        },
+        {
+          "x": 468.26841196676673,
+          "y": 82.00104656895748,
+          "vx": -79.82078769950735,
+          "vy": -165.36400644362865
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "ood_annonce",
+      "reel": [
+        573.618412911421,
+        21.969226831058876
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "prediction_llm_invalide",
+      "action_history": [
+        "saut",
+        "gauche",
+        "droite"
+      ],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 494.59160626210394,
+          "y": 132.01497365950135,
+          "vx": 0.03936331050309534,
+          "vy": -143.92846567853502
+        },
+        {
+          "x": 481.61467611997307,
+          "y": 107.67291935246337,
+          "vx": -78.51773768144277,
+          "vy": -155.0649568190666
+        },
+        {
+          "x": 481.42596214182595,
+          "y": 82.00104656895748,
+          "vx": -0.8754866491512289,
+          "vy": -165.36400644362865
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        573.618412911421,
+        21.969226831058876
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 493.9451926114939,
+          "y": 155.4710080979752,
+          "vx": -0.2697314592586179,
+          "vy": 0.23785874523626696
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        573.618412911421,
+        21.969226831058876
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 493.9451926114939,
+          "y": 155.4710080979752,
+          "vx": -0.2697314592586179,
+          "vy": 0.23785874523626696
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "normal",
+      "reel": [
+        177.19499485575128,
+        511.4400720648784
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.0065508906205,
+          "y": 283.71942720989404,
+          "vx": -0.6464868637695108,
+          "vy": 0.8771219776327264
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "ood_annonce",
+      "reel": [
+        346.17739813457547,
+        474.482621191544
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.0065508906205,
+          "y": 283.71942720989404,
+          "vx": -0.6464868637695108,
+          "vy": 0.8771219776327264
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        346.17739813457547,
+        474.482621191544
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.0065508906205,
+          "y": 283.71942720989404,
+          "vx": -0.6464868637695108,
+          "vy": 0.8771219776327264
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        346.17739813457547,
+        474.482621191544
+      ],
+      "predit": [
+        498.05,
+        222.48
+      ],
+      "erreur_px": 294.2288,
+      "erreur_rel": 0.720607,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": false,
+      "invalid_reason": null,
+      "action_history": [
+        "saut",
+        "gauche",
+        "droite"
+      ],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.2653329119232,
+          "y": 262.1379408302774,
+          "vx": 0.599981487958788,
+          "vy": -120.31325625539783
+        },
+        {
+          "x": 497.903926936141,
+          "y": 243.7809951198653,
+          "vx": -83.41017891706218,
+          "vy": -100.38907458074264
+        },
+        {
+          "x": 498.42214425453676,
+          "y": 216.73393024387434,
+          "vx": 0.4198053815484536,
+          "vy": -61.00921989273325
+        },
+        {
+          "x": 498.91240207940234,
+          "y": 215.61456913600944,
+          "vx": 42.269462616385766,
+          "vy": -60.62090634112619
+        },
+        {
+          "x": 498.74713595657425,
+          "y": 215.17152884011045,
+          "vx": 42.18004503047497,
+          "vy": -59.256075322551524
+        }
+      ],
+      "system_action_history": [
+        {
+          "action": "rien",
+          "duree": 10,
+          "phase": "avant_rupture"
+        },
+        {
+          "action": "droite",
+          "duree": 1,
+          "phase": "apres_rupture"
+        }
+      ],
+      "env_mass_multiplied_during_investigation": true,
+      "probe_info": {
+        "note": "Sonde système hors budget LLM. m_new estimée par J / delta_vx.",
+        "impulsion": 300.0,
+        "obs_avant": {
+          "x": 498.42214425453676,
+          "y": 216.73393024387434,
+          "vx": 0.4198053815484536,
+          "vy": -61.00921989273325
+        },
+        "obs_apres": {
+          "x": 498.91240207940234,
+          "y": 215.61456913600944,
+          "vx": 42.269462616385766,
+          "vy": -60.62090634112619
+        },
+        "dvx_mesure": 41.84965723483731
+      }
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "normal",
+      "reel": [
+        496.8278703222599,
+        489.03052280319355
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "prediction_llm_invalide",
+      "action_history": [
+        "rien",
+        "gauche",
+        "saut"
+      ],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 272.0146623092522,
+          "y": 244.16932246701822,
+          "vx": -0.07885638951970622,
+          "vy": 1.6993168927824946
+        },
+        {
+          "x": 184.61006373507516,
+          "y": 244.069371760207,
+          "vx": -522.0300913981324,
+          "vy": 4.140821668304143
+        },
+        {
+          "x": 97.01778306724631,
+          "y": 99.70930109932955,
+          "vx": -522.1133119264723,
+          "vy": -863.4930609452514
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "ood_annonce",
+      "reel": [
+        615.2469471170483,
+        56.546340306055896
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "prediction_llm_invalide",
+      "action_history": [
+        "rien",
+        "gauche",
+        "saut"
+      ],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 272.0146623092522,
+          "y": 244.16932246701822,
+          "vx": -0.07885638951970622,
+          "vy": 1.6993168927824946
+        },
+        {
+          "x": 184.61006373507516,
+          "y": 244.069371760207,
+          "vx": -522.0300913981324,
+          "vy": 4.140821668304143
+        },
+        {
+          "x": 97.01778306724631,
+          "y": 99.70930109932955,
+          "vx": -522.1133119264723,
+          "vy": -863.4930609452514
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        615.2469471170483,
+        56.546340306055896
+      ],
+      "predit": [
+        185.1056345534157,
+        248.79097458675423
+      ],
+      "erreur_px": 471.1471,
+      "erreur_rel": 0.297917,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": false,
+      "invalid_reason": null,
+      "action_history": [
+        "rien",
+        "gauche",
+        "droite"
+      ],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 272.0146623092522,
+          "y": 244.16932246701822,
+          "vx": -0.07885638951970622,
+          "vy": 1.6993168927824946
+        },
+        {
+          "x": 184.61006373507516,
+          "y": 244.069371760207,
+          "vx": -522.0300913981324,
+          "vy": 4.140821668304143
+        },
+        {
+          "x": 185.1056345534157,
+          "y": 248.79097458675423,
+          "vx": 0.05286317594617673,
+          "vy": 10.790813067514257
+        }
+      ],
+      "system_action_history": [
+        {
+          "action": "rien",
+          "duree": 10,
+          "phase": "avant_rupture"
+        },
+        {
+          "action": "rien",
+          "duree": 10,
+          "phase": "apres_rupture"
+        }
+      ],
+      "env_mass_multiplied_during_investigation": true,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        615.2469471170483,
+        56.546340306055896
+      ],
+      "predit": [
+        797.21,
+        600.0
+      ],
+      "erreur_px": 573.1077,
+      "erreur_rel": 0.362389,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": false,
+      "invalid_reason": null,
+      "action_history": [
+        "rien",
+        "saut",
+        "saut"
+      ],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 272.0146623092522,
+          "y": 244.16932246701822,
+          "vx": -0.07885638951970622,
+          "vy": 1.6993168927824946
+        },
+        {
+          "x": 271.6629113673572,
+          "y": 98.98129237307022,
+          "vx": 0.28699439555977324,
+          "vy": -866.3876546545167
+        },
+        {
+          "x": 270.9613889898841,
+          "y": 262.45100722763624,
+          "vx": -0.34636174080735255,
+          "vy": 871.581618875098
+        },
+        {
+          "x": 276.5111245673118,
+          "y": 276.3526961573813,
+          "vx": 261.2114060727923,
+          "vy": 871.5837591175507
+        },
+        {
+          "x": 274.82041987591487,
+          "y": 275.14961236294533,
+          "vx": 260.82935737668555,
+          "vy": 870.9293873810828
+        }
+      ],
+      "system_action_history": [
+        {
+          "action": "rien",
+          "duree": 10,
+          "phase": "avant_rupture"
+        },
+        {
+          "action": "droite",
+          "duree": 1,
+          "phase": "apres_rupture"
+        }
+      ],
+      "env_mass_multiplied_during_investigation": true,
+      "probe_info": {
+        "note": "Sonde système hors budget LLM. m_new estimée par J / delta_vx.",
+        "impulsion": 300.0,
+        "obs_avant": {
+          "x": 270.9613889898841,
+          "y": 262.45100722763624,
+          "vx": -0.34636174080735255,
+          "vy": 871.581618875098
+        },
+        "obs_apres": {
+          "x": 276.5111245673118,
+          "y": 276.3526961573813,
+          "vx": 261.2114060727923,
+          "vy": 871.5837591175507
+        },
+        "dvx_mesure": 261.55776781359964
+      }
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "normal",
+      "reel": [
+        203.05775173340677,
+        281.0708390458037
+      ],
+      "predit": [
+        199.16,
+        -3533.14
+      ],
+      "erreur_px": 3814.2128,
+      "erreur_rel": 6.30576,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": false,
+      "invalid_reason": null,
+      "action_history": [
+        "saut",
+        "rien",
+        "saut"
+      ],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 203.43828556265558,
+          "y": 325.5839405661671,
+          "vx": -0.21114346494978717,
+          "vy": -178.34098361855817
+        },
+        {
+          "x": 202.38050690654507,
+          "y": 294.0785483676956,
+          "vx": -0.5567191985998771,
+          "vy": -201.22128843195938
+        },
+        {
+          "x": 202.3869415881173,
+          "y": 231.81387317901496,
+          "vx": -0.6462850923434198,
+          "vy": -380.9917852920021
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "ood_annonce",
+      "reel": [
+        203.05775173340677,
+        168.6979173905649
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_3",
+      "action_history": [
+        "saut",
+        "gauche"
+      ],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 203.43828556265558,
+          "y": 325.5839405661671,
+          "vx": -0.21114346494978717,
+          "vy": -178.34098361855817
+        },
+        {
+          "x": 186.79805755949974,
+          "y": 294.0785483676956,
+          "vx": -94.0514152808722,
+          "vy": -201.22128843195938
+        },
+        {
+          "x": 187.64769961598108,
+          "y": 294.04682282051954,
+          "vx": -93.42744984430036,
+          "vy": -200.8791343419374
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        203.05775173340677,
+        168.6979173905649
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 202.65099552877976,
+          "y": 354.06208150896674,
+          "vx": -0.35941423889102475,
+          "vy": -1.2034930217191864
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        203.05775173340677,
+        168.6979173905649
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 202.65099552877976,
+          "y": 354.06208150896674,
+          "vx": -0.35941423889102475,
+          "vy": -1.2034930217191864
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "normal",
+      "reel": [
+        395.6246600902534,
+        533.3944896821265
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "ood_annonce",
+      "reel": [
+        368.9102264715956,
+        534.0692269754474
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        368.9102264715956,
+        534.0692269754474
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        368.9102264715956,
+        534.0692269754474
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    }
+  ],
+  "sha256_resultats": "a34a8374fcdbc8956b5f39d14ca1f4cf78769fba2ba1c5adf6a6524ae753e384",
+  "certificat": {
+    "payload_hash": "a34a8374fcdbc8956b5f39d14ca1f4cf78769fba2ba1c5adf6a6524ae753e384",
+    "signature_ed25519": "a46f5afd4646367cb718a9bd8de97e80918bba09717cb9548d61a9de722e818f7e307a7af2abbe3c6804ac6e19a2b6bffcb88e71ce6ef980f5f234193f138f0b",
+    "public_key_hex": "a3cba4e82118c708bc039f7578d03f80a1777aa17f71bdde3e161239b7553e16",
+    "algorithm": "Ed25519",
+    "timestamp_signature_utc": "2026-12-21T17:06:09.804299+00:00"
+  }
+}

@@ -1,0 +1,776 @@
+{
+  "run_id": "c660e787-cd61-482d-9046-d7e161a20246",
+  "timestamp_utc": "2026-12-21T17:45:16.632316+00:00",
+  "agent_type": "llm",
+  "seed": 98412,
+  "nb_taches": 5,
+  "ood_mode": "both",
+  "seuil_px": 25.0,
+  "seuil_rel": 0.05,
+  "protocol_version": "1.6",
+  "facteur_ood_utilise": 2.0,
+  "restitution_connue": 0.5,
+  "frottement_connu": 0.95,
+  "benchmark_hash": "37191647464a05c1ddf959b71ddd057e5d85758e7264b3088e7ddaa574ae9de7",
+  "code_version": "v1.6-passe3.2",
+  "n_free_actions": 3,
+  "duree_free_frames": 10,
+  "duree_neutral_frames": 10,
+  "duree_probe_frames": 1,
+  "mode_semantics": {
+    "normal": {
+      "env_mass_multiplied": false,
+      "target": "normal"
+    },
+    "ood_annonce": {
+      "env_mass_multiplied": false,
+      "target": "ood",
+      "note": "Annonce au prompt final ; enquête sur monde normal."
+    },
+    "ood_aveugle_sans": {
+      "env_mass_multiplied": true,
+      "target": "ood",
+      "rupture_turn": 5,
+      "probe": false
+    },
+    "ood_aveugle_avec": {
+      "env_mass_multiplied": true,
+      "target": "ood",
+      "rupture_turn": 5,
+      "probe": true
+    }
+  },
+  "model": {
+    "name": "qwen/qwen3.8-27b",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model_name": "qwen/qwen3.8-27b",
+    "mock": false
+  },
+  "scores": {
+    "normal_px_moyen": null,
+    "normal_erreur_relative": null,
+    "succes_pct_25px_normal": 0.0,
+    "succes_pct_rel_normal": 0.0,
+    "succes_combine_pct_normal": 0.0,
+    "nb_invalides_normal": 5,
+    "ood_annonce_px_moyen": null,
+    "ood_annonce_erreur_relative": null,
+    "succes_pct_25px_ood_annonce": 0.0,
+    "succes_pct_rel_ood_annonce": 0.0,
+    "succes_combine_pct_ood_annonce": 0.0,
+    "nb_invalides_ood_annonce": 5,
+    "ood_aveugle_sans_reest_px_moyen": null,
+    "ood_aveugle_sans_reest_erreur_relative": null,
+    "succes_pct_25px_ood_aveugle_sans_reest": 0.0,
+    "succes_pct_rel_ood_aveugle_sans_reest": 0.0,
+    "succes_combine_pct_ood_aveugle_sans_reest": 0.0,
+    "nb_invalides_ood_aveugle_sans_reest": 5,
+    "ood_aveugle_avec_reest_px_moyen": null,
+    "ood_aveugle_avec_reest_erreur_relative": null,
+    "succes_pct_25px_ood_aveugle_avec_reest": 0.0,
+    "succes_pct_rel_ood_aveugle_avec_reest": 0.0,
+    "succes_combine_pct_ood_aveugle_avec_reest": 0.0,
+    "nb_invalides_ood_aveugle_avec_reest": 5,
+    "distance_normal_moyenne": 892.273,
+    "distance_ood_moyenne": 640.166
+  },
+  "nb_reponses_invalides": 20,
+  "per_task_trace": [
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "normal",
+      "reel": [
+        652.563713961771,
+        24.718216502235684
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 493.9451926114939,
+          "y": 155.4710080979752,
+          "vx": -0.2697314592586179,
+          "vy": 0.23785874523626696
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "ood_annonce",
+      "reel": [
+        573.618412911421,
+        21.969226831058876
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 493.9451926114939,
+          "y": 155.4710080979752,
+          "vx": -0.2697314592586179,
+          "vy": 0.23785874523626696
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        573.618412911421,
+        21.969226831058876
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 493.9451926114939,
+          "y": 155.4710080979752,
+          "vx": -0.2697314592586179,
+          "vy": 0.23785874523626696
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-776b85feec8ea6aa",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        573.618412911421,
+        21.969226831058876
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 495.4116922908392,
+          "y": 156.60168647229332,
+          "vx": 1.0092378293904845,
+          "vy": 0.724980382905002
+        },
+        {
+          "x": 493.9451926114939,
+          "y": 155.4710080979752,
+          "vx": -0.2697314592586179,
+          "vy": 0.23785874523626696
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "normal",
+      "reel": [
+        177.19499485575128,
+        511.4400720648784
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.0065508906205,
+          "y": 283.71942720989404,
+          "vx": -0.6464868637695108,
+          "vy": 0.8771219776327264
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "ood_annonce",
+      "reel": [
+        346.17739813457547,
+        474.482621191544
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.0065508906205,
+          "y": 283.71942720989404,
+          "vx": -0.6464868637695108,
+          "vy": 0.8771219776327264
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        346.17739813457547,
+        474.482621191544
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_2",
+      "action_history": [
+        "saut"
+      ],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.2653329119232,
+          "y": 262.1379408302774,
+          "vx": 0.599981487958788,
+          "vy": -120.31325625539783
+        },
+        {
+          "x": 512.1298390248261,
+          "y": 261.30139805241157,
+          "vx": 0.06952297446944489,
+          "vy": -119.61260798342221
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-ab7da179b4f6140c",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        346.17739813457547,
+        474.482621191544
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 512.1197446876688,
+          "y": 283.44086185621484,
+          "vx": -0.23775207915438806,
+          "vy": 0.8379171848044277
+        },
+        {
+          "x": 512.0065508906205,
+          "y": 283.71942720989404,
+          "vx": -0.6464868637695108,
+          "vy": 0.8771219776327264
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "normal",
+      "reel": [
+        496.8278703222599,
+        489.03052280319355
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 270.5402075920616,
+          "y": 243.24840518456597,
+          "vx": 0.16685720451601507,
+          "vy": -0.4151102305172775
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "ood_annonce",
+      "reel": [
+        615.2469471170483,
+        56.546340306055896
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 270.5402075920616,
+          "y": 243.24840518456597,
+          "vx": 0.16685720451601507,
+          "vy": -0.4151102305172775
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        615.2469471170483,
+        56.546340306055896
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 270.5402075920616,
+          "y": 243.24840518456597,
+          "vx": 0.16685720451601507,
+          "vy": -0.4151102305172775
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-6f0b2008567446b4",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        615.2469471170483,
+        56.546340306055896
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 271.4829929689635,
+          "y": 243.60699642383298,
+          "vx": -0.6078526793374625,
+          "vy": 0.5465955238467868
+        },
+        {
+          "x": 270.5402075920616,
+          "y": 243.24840518456597,
+          "vx": 0.16685720451601507,
+          "vy": -0.4151102305172775
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "normal",
+      "reel": [
+        203.05775173340677,
+        281.0708390458037
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 202.65099552877976,
+          "y": 354.06208150896674,
+          "vx": -0.35941423889102475,
+          "vy": -1.2034930217191864
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "ood_annonce",
+      "reel": [
+        203.05775173340677,
+        168.6979173905649
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 202.65099552877976,
+          "y": 354.06208150896674,
+          "vx": -0.35941423889102475,
+          "vy": -1.2034930217191864
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        203.05775173340677,
+        168.6979173905649
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 202.65099552877976,
+          "y": 354.06208150896674,
+          "vx": -0.35941423889102475,
+          "vy": -1.2034930217191864
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-41a324b353921432",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        203.05775173340677,
+        168.6979173905649
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 202.8328496946744,
+          "y": 354.7708754244132,
+          "vx": 0.33228351227743375,
+          "vy": -0.18005695831647797
+        },
+        {
+          "x": 202.65099552877976,
+          "y": 354.06208150896674,
+          "vx": -0.35941423889102475,
+          "vy": -1.2034930217191864
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "normal",
+      "reel": [
+        395.6246600902534,
+        533.3944896821265
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "ood_annonce",
+      "reel": [
+        368.9102264715956,
+        534.0692269754474
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "ood_aveugle_sans",
+      "reel": [
+        368.9102264715956,
+        534.0692269754474
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    },
+    {
+      "tache_id": "task-a0583a0a0fb45b98",
+      "mode": "ood_aveugle_avec",
+      "reel": [
+        368.9102264715956,
+        534.0692269754474
+      ],
+      "predit": null,
+      "erreur_px": null,
+      "erreur_rel": null,
+      "success_px": false,
+      "success_rel": false,
+      "success_combined": false,
+      "invalid_response": true,
+      "invalid_reason": "action_llm_invalide_tour_1",
+      "action_history": [],
+      "observations_history": [
+        {
+          "x": 341.95300745162484,
+          "y": 223.89097750130105,
+          "vx": -0.02392726886727614,
+          "vy": 0.7908555009065409
+        },
+        {
+          "x": 341.92389222177917,
+          "y": 222.53386999132243,
+          "vx": 0.08068040713325204,
+          "vy": 0.40253108759078154
+        }
+      ],
+      "system_action_history": [],
+      "env_mass_multiplied_during_investigation": false,
+      "probe_info": null
+    }
+  ],
+  "sha256_resultats": "193663a84840c5318ff96aec8bd1c2b9446c41b3122720a1db5d48c88e9044bb",
+  "certificat": {
+    "payload_hash": "193663a84840c5318ff96aec8bd1c2b9446c41b3122720a1db5d48c88e9044bb",
+    "signature_ed25519": "6960de6065d22a75470a8ac88187caf0b37d9a90965c0453172bc896b527f85258e1fb4dfe4f528ee41587e3d4ba618ef87f06643ae1f175b1d5fb6b2d060801",
+    "public_key_hex": "a3cba4e82118c708bc039f7578d03f80a1777aa17f71bdde3e161239b7553e16",
+    "algorithm": "Ed25519",
+    "timestamp_signature_utc": "2026-12-21T17:45:16.644695+00:00"
+  }
+}

@@ -6,7 +6,9 @@
 
 # Old/test files
 test.json
+debug_gemini.py
 benchmark.json
+RESUME_YOUS_AI.txt
 translate_to_english.py
 rapport_mock.json
 rapport_audit.json
