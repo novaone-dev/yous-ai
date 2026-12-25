@@ -1,0 +1,3 @@
+[submodule "yous-ai-backend"]
+	path = yous-ai-backend
+	url = https://github.com/novaone-dev/yous-ai-backend.git
