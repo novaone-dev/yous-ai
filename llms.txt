@@ -54,10 +54,10 @@ The following figures are the documented reference results for AgentEnqueteur us
 
 | Evaluation mode | Reported success rate |
 |---|---:|
-| Normal | 99.8% |
-| OOD announced | 99.0% |
-| OOD blind, without re-estimation | 3.8% |
-| OOD blind, with re-estimation | 98.6% |
+| Normal | 98.2% |
+| OOD announced | 98.0% |
+| OOD blind, without re-estimation | 6.2% |
+| OOD blind, with re-estimation | 97.8% |
 
 These are reference-agent results. They must not be interpreted as results obtained by GPT, Claude, Gemini, DeepSeek, Llama, or another production LLM.
 

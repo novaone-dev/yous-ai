@@ -1,4 +1,4 @@
-"""Évaluateur LLM Yous AI 1.6 — Passe 3.2."""
+"""Évaluateur LLM Yous AI 1.6 — Passe 3.2 corrigée."""
 
 import argparse
 import hashlib
@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import time
 import uuid
@@ -70,8 +71,13 @@ class LLMClient:
         self.delai = delai
         self.send_seed = send_seed
 
-        # Sans clé API, le client fonctionne explicitement en mode mock.
-        self.mock = bool(mock or api_key is None)
+        # Mock UNIQUEMENT si --mock est passé. Jamais par défaut.
+        self.mock = bool(mock)
+        if not self.mock and not api_key:
+            raise ValueError(
+                "API key required when not in mock mode. "
+                "Use --mock for offline testing or provide --api_key / --api_key_env."
+            )
 
     def est_mock(self):
         return self.mock
@@ -92,9 +98,6 @@ class LLMClient:
                 "base_url doit être renseignée pour un appel LLM réel."
             )
 
-        if self.delai > 0:
-            time.sleep(self.delai)
-
         url = f"{self.base_url.rstrip('/')}/chat/completions"
 
         headers = {
@@ -108,12 +111,15 @@ class LLMClient:
             "model": self.model_name,
             "messages": messages,
             "temperature": self.temperature,
+            "response_format": {"type": "json_object"},
         }
-
         if self.send_seed:
             payload["seed"] = self.seed
 
         for tentative in range(4):
+            if self.delai > 0:
+                time.sleep(self.delai)
+
             try:
                 response = requests.post(
                     url,
@@ -128,6 +134,28 @@ class LLMClient:
                 )
                 return None
 
+            # Certains fournisseurs refusent response_format avec HTTP 400.
+            if response.status_code == 400 and "response_format" in payload:
+                payload.pop("response_format", None)
+                print(
+                    "[LLM INFO] provider rejected response_format, "
+                    "retrying without it.",
+                    file=sys.stderr,
+                )
+                try:
+                    response = requests.post(
+                        url,
+                        headers=headers,
+                        json=payload,
+                        timeout=60,
+                    )
+                except Exception as exc:
+                    print(
+                        f"[LLM ERROR] {type(exc).__name__}: {exc}",
+                        file=sys.stderr,
+                    )
+                    return None
+
             if response.status_code == 429 and tentative < 3:
                 print(
                     f"[429] Rate limit, attente 15s "
@@ -140,7 +168,20 @@ class LLMClient:
             try:
                 response.raise_for_status()
                 data = response.json()
-                content = data["choices"][0]["message"]["content"]
+                choices = data.get("choices") or []
+                if not choices:
+                    return None
+                message = choices[0].get("message") or {}
+                content = message.get("content")
+
+                # Certains endpoints renvoient une liste de blocs texte.
+                if isinstance(content, list):
+                    parts = [
+                        part.get("text", "")
+                        for part in content
+                        if isinstance(part, dict)
+                    ]
+                    content = "".join(parts)
 
                 if not isinstance(content, str):
                     return None
@@ -160,7 +201,9 @@ class LLMClient:
         last = messages[-1]["content"] if messages else ""
 
         est_prediction = (
-            "position finale" in last.lower()
+            "final (x, y)" in last.lower()
+            or "predict the final" in last.lower()
+            or "position finale" in last.lower()
             or "prediction finale" in last.lower()
             or (
                 '"x"' in last
@@ -192,61 +235,182 @@ def _parse_constant_interdit(value):
     raise ValueError(f"Constante JSON non finie interdite : {value}")
 
 
+def _extract_json_candidates(text):
+    cleaned = text or ""
+    # Supprimer les blocs de raisonnement <think>...</think>
+    cleaned = re.sub(
+        r"<think>.*?</think>",
+        " ",
+        cleaned,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    # Supprimer les fences markdown ```json ... ```
+    cleaned = re.sub(r"```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = cleaned.replace("```", " ")
+
+    decoder = json.JSONDecoder(parse_constant=_parse_constant_interdit)
+    candidates = []
+    idx = 0
+    while True:
+        start = cleaned.find("{", idx)
+        if start == -1:
+            break
+        try:
+            obj, end = decoder.raw_decode(cleaned[start:])
+            candidates.append(obj)
+            idx = start + end
+        except Exception:
+            idx = start + 1
+    return candidates
+
+
+_ACTION_ALIASES = {
+    "right": "droite",
+    "move_right": "droite",
+    "go_right": "droite",
+    "left": "gauche",
+    "move_left": "gauche",
+    "go_left": "gauche",
+    "jump": "saut",
+    "up": "saut",
+    "move_up": "saut",
+    "go_up": "saut",
+    "none": "rien",
+    "nothing": "rien",
+    "stay": "rien",
+    "wait": "rien",
+    "idle": "rien",
+    "noop": "rien",
+    "do_nothing": "rien",
+    "pass": "rien",
+    "no_action": "rien",
+}
+
+
+def _canonical_action(raw):
+    if not isinstance(raw, str):
+        return None
+    a = raw.strip().lower().strip("\"' .,;:!?")
+    if a in ACTIONS:
+        return a
+    if a in _ACTION_ALIASES:
+        return _ACTION_ALIASES[a]
+    # Si le texte contient un mot d'action reconnaissable
+    for word, mapped in _ACTION_ALIASES.items():
+        if re.search(rf"\b{re.escape(word)}\b", a):
+            return mapped
+    for word in ACTIONS:
+        if re.search(rf"\b{re.escape(word)}\b", a):
+            return word
+    return None
+
+
 def parser_reponse(texte, mode):
-    """
-    Parse uniquement un objet JSON valide.
-
-    Les booléens, chaînes numériques, NaN et Infinity sont refusés
-    pour les coordonnées.
-    """
-
     if not isinstance(texte, str):
         return None
 
-    try:
-        data = json.loads(
-            texte,
-            parse_constant=_parse_constant_interdit,
-        )
-    except Exception:
-        return None
-
-    if not isinstance(data, dict):
-        return None
+    candidates = _extract_json_candidates(texte)
 
     if mode == "action":
-        action = data.get("action")
-        if isinstance(action, str) and action in ACTIONS:
-            return {"action": action}
+        for obj in candidates:
+            if isinstance(obj, dict):
+                raw = (
+                    obj.get("action")
+                    or obj.get("name")
+                    or obj.get("command")
+                )
+                canon = _canonical_action(raw)
+                if canon:
+                    return {"action": canon}
+        # Fallback texte : chercher une action explicite dans la réponse
+        cleaned = re.sub(
+            r"<think>.*?</think>",
+            " ",
+            texte,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        m = re.search(
+            r"(?i)(?:choose|choisir|pick|select|action\s*[:=]|answer\s*[:=])\s*[\"']?([a-zA-Z_\-]+)",
+            cleaned,
+        )
+        if m:
+            canon = _canonical_action(m.group(1))
+            if canon:
+                return {"action": canon}
+        words = [
+            w for w in re.findall(r"[a-zA-Z_\-]+", cleaned.lower())
+            if _canonical_action(w)
+        ]
+        if len(set(words)) == 1 and words:
+            return {"action": _canonical_action(words[0])}
         return None
 
     if mode == "prediction":
-        x = data.get("x")
-        y = data.get("y")
+        for obj in candidates:
+            if isinstance(obj, dict):
+                inner = (
+                    obj.get("position")
+                    if isinstance(obj.get("position"), dict)
+                    else obj
+                )
+                if "x" in inner and "y" in inner:
+                    x, y = inner.get("x"), inner.get("y")
+                    if isinstance(x, bool) or isinstance(y, bool):
+                        continue
+                    try:
+                        xf = float(x)
+                        yf = float(y)
+                    except (TypeError, ValueError):
+                        continue
+                    if math.isfinite(xf) and math.isfinite(yf):
+                        return {"x": xf, "y": yf}
+            if isinstance(obj, list) and len(obj) == 2:
+                try:
+                    xf = float(obj[0])
+                    yf = float(obj[1])
+                except (TypeError, ValueError):
+                    continue
+                if math.isfinite(xf) and math.isfinite(yf):
+                    return {"x": xf, "y": yf}
 
-        # type(...) in (...) exclut explicitement bool.
-        if type(x) not in (int, float):
-            return None
-        if type(y) not in (int, float):
-            return None
+        # Fallback texte : x = ..., y = ...
+        cleaned = re.sub(
+            r"<think>.*?</think>",
+            " ",
+            texte,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        mx = re.search(r"(?i)\bx\b\s*[:=]?\s*(-?\d+(?:\.\d+)?)", cleaned)
+        my = re.search(r"(?i)\by\b\s*[:=]?\s*(-?\d+(?:\.\d+)?)", cleaned)
+        if mx and my:
+            try:
+                xf = float(mx.group(1))
+                yf = float(my.group(1))
+            except (TypeError, ValueError):
+                return None
+            if math.isfinite(xf) and math.isfinite(yf):
+                return {"x": xf, "y": yf}
 
-        x = float(x)
-        y = float(y)
+        # Dernier recours : dernière paire (x, y) entre parenthèses
+        pairs = re.findall(
+            r"\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)",
+            cleaned,
+        )
+        if pairs:
+            try:
+                xf = float(pairs[-1][0])
+                yf = float(pairs[-1][1])
+            except (TypeError, ValueError):
+                return None
+            if math.isfinite(xf) and math.isfinite(yf):
+                return {"x": xf, "y": yf}
 
-        if not math.isfinite(x) or not math.isfinite(y):
-            return None
-
-        return {"x": x, "y": y}
+        return None
 
     return None
 
 
 def _appeler_avec_retry(client, messages, mode):
-    """
-    Appelle le client une première fois, puis fait une seule tentative
-    de correction si la réponse ne respecte pas le format.
-    """
-
     rep = client.appeler(messages)
     data = parser_reponse(rep, mode)
 
@@ -261,15 +425,13 @@ def _appeler_avec_retry(client, messages, mode):
 
     if mode == "action":
         instruction = (
-            'Format invalide. Répondez UNIQUEMENT par '
-            '{"action":"rien"}, {"action":"gauche"}, '
-            '{"action":"droite"} ou {"action":"saut"}.'
+            "Invalid format. Reply with exactly one JSON object: "
+            '{"action":"rien"|"gauche"|"droite"|"saut"}.'
         )
     else:
         instruction = (
-            'Format invalide. Répondez UNIQUEMENT par '
-            '{"x": 123.0, "y": 456.0}. '
-            "Les deux valeurs doivent être des nombres finis."
+            "Invalid format. Reply with exactly one JSON object: "
+            '{"x": <number>, "y": <number>}.'
         )
 
     messages_retry.append({
@@ -281,6 +443,11 @@ def _appeler_avec_retry(client, messages, mode):
     data = parser_reponse(rep2, mode)
 
     if data is None:
+        preview = (rep or "")[:200].replace("\n", " ")
+        print(
+            f"[PARSER FAIL] mode={mode} preview={preview!r}",
+            file=sys.stderr,
+        )
         return None, True
 
     return data, False
@@ -339,60 +506,7 @@ def _simuler_cible(loi, init, actions):
     return env.avancer(actions)
 
 
-def _trace_invalide(
-    tache_id,
-    mode,
-    cible,
-    resultat,
-):
-    return {
-        "tache_id": tache_id,
-        "mode": mode,
-        "reel": [float(cible[0]), float(cible[1])],
-        "predit": None,
-        "erreur_px": None,
-        "erreur_rel": None,
-        "success_px": False,
-        "success_rel": False,
-        "success_combined": False,
-        "invalid_response": True,
-        "invalid_reason": resultat.get("invalid_reason"),
-        "action_history": list(resultat.get("action_history", [])),
-        "observations_history": list(
-            resultat.get("observations_history", [])
-        ),
-        "system_action_history": list(
-            resultat.get("system_action_history", [])
-        ),
-        "env_mass_multiplied_during_investigation": bool(
-            resultat.get(
-                "env_mass_multiplied_during_investigation",
-                False,
-            )
-        ),
-        "probe_info": resultat.get("probe_info"),
-    }
-
-
 def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
-    """
-    Modes :
-      normal:
-        3 actions LLM sur monde normal, cible normale.
-
-      ood_annonce:
-        3 actions LLM sur monde normal, puis annonce du changement
-        uniquement dans le prompt final. Cible OOD contrefactuelle.
-
-      ood_aveugle_sans:
-        3 actions LLM, 1 action système neutre, rupture de masse,
-        puis 1 action système neutre. Cible OOD.
-
-      ood_aveugle_avec:
-        3 actions LLM, 1 action système neutre, rupture de masse,
-        puis une sonde système droite(1). Cible OOD.
-    """
-
     if mode not in MODE_PREFIX:
         raise ValueError(f"Mode inconnu : {mode}")
 
@@ -411,7 +525,6 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
         vy=init.get("vy", 0.0),
     )
 
-
     api = AgentAPI(env, budget=10, seed=seed)
 
     system_base = (
@@ -419,10 +532,13 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
         f"World bounds: x in [0, {LARGEUR}], y in [0, {HAUTEUR}]. "
         f"You have exactly {N_FREE_ACTIONS} free actions to investigate "
         "the hidden physical laws of this world. "
-        f"Allowed actions: {', '.join(ACTIONS)}. "
+        f"Allowed actions are exactly: {', '.join(ACTIONS)}. "
         "After your free actions, the system may apply additional "
         "system turns. Then predict the final (x, y) position after "
-        "a test sequence. Always answer with strict JSON only."
+        "a test sequence. Return exactly one JSON object and nothing else. "
+        "No markdown, no explanation. "
+        'For actions use: {"action": "..."}. '
+        'For predictions use: {"x": number, "y": number}.'
     )
 
     messages = [{
@@ -443,7 +559,7 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
             "observation": obs_init,
             "free_actions_restantes": N_FREE_ACTIONS,
             "instruction": (
-                "Choisissez une action. JSON strict "
+                "Choose an action. Reply with exactly one JSON object: "
                 '{"action":"rien"|"gauche"|"droite"|"saut"}.'
             ),
         }, ensure_ascii=False),
@@ -451,7 +567,6 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
 
     invalid_reason = None
 
-    # Trois actions libres LLM.
     for tour in range(1, N_FREE_ACTIONS + 1):
         if tour > 1:
             obs = api.observer()
@@ -462,12 +577,10 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
                 "content": json.dumps({
                     "tour": tour,
                     "observation": obs,
-                    "free_actions_restantes": (
-                        N_FREE_ACTIONS - tour + 1
-                    ),
+                    "free_actions_restantes": N_FREE_ACTIONS - tour + 1,
                     "instruction": (
-                        "Choisissez l'action suivante. "
-                        'JSON strict {"action":"..."}.'
+                        "Choose the next action. Reply with exactly one "
+                        'JSON object: {"action":"..."}.'
                     ),
                 }, ensure_ascii=False),
             })
@@ -491,12 +604,9 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
         try:
             api.intervenir(action, duree=DUREE_FREE)
         except RuntimeError as exc:
-            invalid_reason = (
-                f"erreur_execution_action_tour_{tour}: {exc}"
-            )
+            invalid_reason = f"erreur_execution_action_tour_{tour}: {exc}"
             break
 
-        # On ne compte l'action que si elle a effectivement été exécutée.
         action_history.append(action)
 
     invalid_task = invalid_reason is not None
@@ -504,7 +614,6 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
     probe_info = None
     env_mass_multiplied = False
 
-    # Actions système exécutées seulement si l'enquête libre est complète.
     if not invalid_task and mode == "ood_aveugle_sans":
         try:
             api.intervenir("rien", duree=DUREE_NEUTRAL)
@@ -543,10 +652,7 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
             obs_avant_sonde = api.observer()
             observations_history.append(dict(obs_avant_sonde))
 
-            obs_apres_sonde = api.intervenir(
-                "droite",
-                duree=DUREE_PROBE,
-            )
+            obs_apres_sonde = api.intervenir("droite", duree=DUREE_PROBE)
             system_action_history.append({
                 "action": "droite",
                 "duree": DUREE_PROBE,
@@ -554,9 +660,7 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
             })
             observations_history.append(dict(obs_apres_sonde))
 
-            dvx = (
-                obs_apres_sonde["vx"] - obs_avant_sonde["vx"]
-            )
+            dvx = obs_apres_sonde["vx"] - obs_avant_sonde["vx"]
 
             probe_info = {
                 "note": (
@@ -573,7 +677,6 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
             invalid_task = True
             invalid_reason = f"erreur_action_systeme: {exc}"
 
-    # Observation finale communiquée dans le prompt de prédiction.
     try:
         obs_final = api.observer()
         observations_history.append(dict(obs_final))
@@ -585,9 +688,7 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
         "action_history": action_history,
         "observations_history": observations_history,
         "system_action_history": system_action_history,
-        "env_mass_multiplied_during_investigation": (
-            env_mass_multiplied
-        ),
+        "env_mass_multiplied_during_investigation": env_mass_multiplied,
         "probe_info": probe_info,
         "invalid_reason": invalid_reason,
     }
@@ -609,8 +710,9 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
             "y": [0, HAUTEUR],
         },
         "instruction": (
-            "Prédisez la position finale après actions_test. "
-            'Répondez uniquement par {"x": <nombre>, "y": <nombre>}.'
+            "Predict the final (x, y) position after actions_test. "
+            "Reply with exactly one JSON object: "
+            '{"x": <number>, "y": <number>}.'
         ),
     }
 
@@ -631,10 +733,7 @@ def jouer_une_tache(client, tache, mode, facteur_ood, seed=0):
 
     messages.append({
         "role": "user",
-        "content": json.dumps(
-            prompt_final,
-            ensure_ascii=False,
-        ),
+        "content": json.dumps(prompt_final, ensure_ascii=False),
     })
 
     pred, invalid_pred = _appeler_avec_retry(
@@ -683,8 +782,7 @@ def _modes_a_executer(ood_mode):
     return modes
 
 
-def _construire_trace(tache, mode, cible, distance_reference, resultat,
-                      seuil_rel):
+def _construire_trace(tache, mode, cible, distance_reference, resultat, seuil_rel):
     if resultat["invalid_response"]:
         return {
             "tache_id": tache["id"],
@@ -699,16 +797,10 @@ def _construire_trace(tache, mode, cible, distance_reference, resultat,
             "invalid_response": True,
             "invalid_reason": resultat.get("invalid_reason"),
             "action_history": list(resultat["action_history"]),
-            "observations_history": list(
-                resultat["observations_history"]
-            ),
-            "system_action_history": list(
-                resultat["system_action_history"]
-            ),
+            "observations_history": list(resultat["observations_history"]),
+            "system_action_history": list(resultat["system_action_history"]),
             "env_mass_multiplied_during_investigation": bool(
-                resultat[
-                    "env_mass_multiplied_during_investigation"
-                ]
+                resultat["env_mass_multiplied_during_investigation"]
             ),
             "probe_info": resultat.get("probe_info"),
         }
@@ -742,16 +834,10 @@ def _construire_trace(tache, mode, cible, distance_reference, resultat,
         "invalid_response": False,
         "invalid_reason": None,
         "action_history": list(resultat["action_history"]),
-        "observations_history": list(
-            resultat["observations_history"]
-        ),
-        "system_action_history": list(
-            resultat["system_action_history"]
-        ),
+        "observations_history": list(resultat["observations_history"]),
+        "system_action_history": list(resultat["system_action_history"]),
         "env_mass_multiplied_during_investigation": bool(
-            resultat[
-                "env_mass_multiplied_during_investigation"
-            ]
+            resultat["env_mass_multiplied_during_investigation"]
         ),
         "probe_info": resultat.get("probe_info"),
     }
@@ -781,32 +867,19 @@ def evaluer(client, taches, seed, ood_mode, seuil_rel, facteur_ood):
             tache["etat_final"]["y"],
         ]
 
-        cible_ood_state = _simuler_cible(
-            loi_ood,
-            init,
-            actions,
-        )
+        cible_ood_state = _simuler_cible(loi_ood, init, actions)
         cible_ood = [
             cible_ood_state["x"],
             cible_ood_state["y"],
         ]
 
-        distance_normal = _distance_parcourue(
-            loi,
-            init,
-            actions,
-        )
-        distance_ood = _distance_parcourue(
-            loi_ood,
-            init,
-            actions,
-        )
+        distance_normal = _distance_parcourue(loi, init, actions)
+        distance_ood = _distance_parcourue(loi_ood, init, actions)
 
         distances_normal.append(distance_normal)
         distances_ood.append(distance_ood)
 
         for mode in modes_to_run:
-            # Bruit capteur apparié entre les conditions d'une même tâche.
             random.seed(seed + i)
 
             resultat = jouer_une_tache(
@@ -851,10 +924,7 @@ def evaluer(client, taches, seed, ood_mode, seuil_rel, facteur_ood):
         subset = [t for t in traces if t["mode"] == mode]
         total = len(subset)
 
-        valid = [
-            t for t in subset
-            if not t["invalid_response"]
-        ]
+        valid = [t for t in subset if not t["invalid_response"]]
 
         mean_px = (
             sum(t["erreur_px"] for t in valid) / len(valid)
@@ -867,53 +937,33 @@ def evaluer(client, taches, seed, ood_mode, seuil_rel, facteur_ood):
             else None
         )
 
-        success_px = sum(
-            1 for t in subset if t["success_px"]
-        )
-        success_rel = sum(
-            1 for t in subset if t["success_rel"]
-        )
-        success_combined = sum(
-            1 for t in subset if t["success_combined"]
-        )
-        invalid_count = sum(
-            1 for t in subset if t["invalid_response"]
-        )
+        success_px = sum(1 for t in subset if t["success_px"])
+        success_rel = sum(1 for t in subset if t["success_rel"])
+        success_combined = sum(1 for t in subset if t["success_combined"])
+        invalid_count = sum(1 for t in subset if t["invalid_response"])
 
         scores[f"{prefix}_px_moyen"] = (
-            round(mean_px, 4)
-            if mean_px is not None
-            else None
+            round(mean_px, 4) if mean_px is not None else None
         )
         scores[f"{prefix}_erreur_relative"] = (
-            round(mean_rel, 6)
-            if mean_rel is not None
-            else None
+            round(mean_rel, 6) if mean_rel is not None else None
         )
-
-        # Les réponses invalides comptent comme des échecs dans le
-        # dénominateur des taux de succès.
         scores[f"succes_pct_25px_{prefix}"] = round(
-            100.0 * success_px / total,
-            2,
+            100.0 * success_px / total, 2
         )
         scores[f"succes_pct_rel_{prefix}"] = round(
-            100.0 * success_rel / total,
-            2,
+            100.0 * success_rel / total, 2
         )
         scores[f"succes_combine_pct_{prefix}"] = round(
-            100.0 * success_combined / total,
-            2,
+            100.0 * success_combined / total, 2
         )
         scores[f"nb_invalides_{prefix}"] = invalid_count
 
     scores["distance_normal_moyenne"] = round(
-        sum(distances_normal) / len(distances_normal),
-        3,
+        sum(distances_normal) / len(distances_normal), 3
     )
     scores["distance_ood_moyenne"] = round(
-        sum(distances_ood) / len(distances_ood),
-        3,
+        sum(distances_ood) / len(distances_ood), 3
     )
 
     return scores, traces, nb_invalid
@@ -948,23 +998,11 @@ def main():
         ],
     )
 
-    parser.add_argument(
-        "--seuil_rel",
-        type=float,
-        default=SEUIL_REL,
-    )
-    parser.add_argument(
-        "--facteur_ood",
-        type=float,
-        default=FACTEUR_OOD_DEFAUT,
-    )
+    parser.add_argument("--seuil_rel", type=float, default=SEUIL_REL)
+    parser.add_argument("--facteur_ood", type=float, default=FACTEUR_OOD_DEFAUT)
     parser.add_argument("--delai", type=float, default=0.0)
     parser.add_argument("--send_seed", action="store_true")
-    parser.add_argument(
-        "--output",
-        type=str,
-        default="rapport_audit.json",
-    )
+    parser.add_argument("--output", type=str, default="rapport_audit.json")
 
     args = parser.parse_args()
 
@@ -990,11 +1028,23 @@ def main():
 
     if api_key is None and args.api_key_env:
         api_key = os.environ.get(args.api_key_env)
+        if not api_key:
+            parser.error(
+                f"Environment variable {args.api_key_env} is not set or empty."
+            )
 
-    if not args.mock and api_key is not None and not args.base_url:
+    if not args.mock and not api_key:
+        parser.error(
+            "Provide --api_key or --api_key_env, or use --mock for offline testing."
+        )
+
+    if not args.mock and not args.base_url:
         parser.error(
             "Avec une clé API réelle, --base_url doit être renseignée."
         )
+
+    if not args.mock and requests is None:
+        parser.error("Le paquet requests est nécessaire : pip install requests")
 
     client = LLMClient(
         base_url=args.base_url,

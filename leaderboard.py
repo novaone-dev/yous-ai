@@ -27,6 +27,11 @@ def _parse_constant_interdit(value):
 def _check_report(rapport, trusted_pub_hex):
     """Retourne (True, 'ok') ou (False, raison)."""
 
+    n_modes = len(_modes_attendus(rapport))  # ou ta fonction existante
+total_expected = rapport["nb_taches"] * n_modes
+if rapport["nb_reponses_invalides"] / max(total_expected, 1) > 0.20:
+    return False, "incomplete run (invalid responses > 20%)"
+
     return verifier_rapport_obj(
         rapport,
         trusted_pub_hex,
@@ -99,6 +104,7 @@ def main():
             trusted_pub,
         )
 
+
         if not ok:
             skipped.append((path, reason))
             continue
@@ -166,7 +172,7 @@ def main():
     invited = {
         "updated": timestamp,
         "protocol_version": PROTOCOL_VERSION,
-        "note": "Modèles non évalués publiquement.",
+        "note": "Models not publicly evaluated.",
         "models": [
             {
                 "name": name,
