@@ -41,3 +41,5 @@ yous-ai-backend/
 tests/
 
 tests/
+
+.gitmodules/
