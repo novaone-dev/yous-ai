@@ -1,0 +1,29 @@
+# Yous AI — Render Blueprint
+# Deploy: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: yous-ai
+    runtime: python
+    plan: free
+    region: frankfurt  # ou oregon, singapore
+    branch: main
+    buildCommand: |
+      pip install --upgrade pip
+      pip install -r requirements.lock
+    startCommand: uvicorn serveur:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: YOUS_REQUIRE_TLS
+        value: "true"
+      - key: YOUS_RATE_LIMIT
+        value: "60"
+      - key: YOUS_ADMIN_KEY
+        sync: false  # À définir manuellement dans le dashboard Render
+      - key: YOUS_DB_PATH
+        value: "/tmp/yous_ai.db"
+      - key: YOUS_LEADERBOARD
+        value: "/tmp/leaderboard.json"
+      - key: PYTHON_VERSION
+        value: "3.13.0"
