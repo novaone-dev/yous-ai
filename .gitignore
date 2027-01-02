@@ -4,12 +4,14 @@
 *.pem
 !yous_public_key.pem
 
+
 # Old/test files
 test.json
 debug_gemini.py
 benchmark.json
 RESUME_YOUS_AI.txt
 translate_to_english.py
+yous_ai.db
 rapport_mock.json
 rapport_audit.json
 rapport_test*.json
@@ -37,11 +39,6 @@ Thumbs.db
 .vscode/
 .idea/
 yous-ai-backend/
-
-tests/
-
-tests/
-
 .gitmodules/
 
 .gitmodules/

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yous-ai-sdk"
+version = "0.1.0"
+description = "Python SDK for the Yous AI Protocol 1.6 API"
+readme = "../README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Yous AI" }]
+dependencies = ["requests>=2.31.0"]
+
+[project.urls]
+Homepage = "https://novaone-dev.github.io/yous-ai/"
+Repository = "https://github.com/novaone-dev/yous-ai"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["yous_ai_sdk*"]
