@@ -4,7 +4,6 @@
 *.pem
 !yous_public_key.pem
 
-
 # Old/test files
 test.json
 debug_gemini.py
@@ -15,6 +14,7 @@ yous_ai.db
 rapport_mock.json
 rapport_audit.json
 rapport_test*.json
+rapport_gemini*.json
 rapport_baseline.json
 generate_leaderboard.py
 serveur_LOCAL_ONLY.py
@@ -30,6 +30,9 @@ __pycache__/
 *.pyo
 .venv/
 venv/
+*.egg-info/
+build/
+dist/
 
 # OS
 .DS_Store
@@ -38,7 +41,7 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
-yous-ai-backend/
-.gitmodules/
 
-.gitmodules/
+# Legacy submodule (now its own repo)
+.gitmodules
+yous-ai-backend/
